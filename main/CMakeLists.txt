@@ -1,0 +1,1 @@
+idf_component_register(SRCS "main.c" "modbus_codec.c" "ftdi_transport.c" INCLUDE_DIRS "." EMBED_FILES "index.html" REQUIRES app_update esp_app_format esp_driver_gpio mqtt lwip esp_wifi esp_netif esp_event nvs_flash esp_http_server json usb usb_host_msc usb_host_ftdi_vcp usb_host_cdc_acm fatfs esp_timer spiffs led_strip)

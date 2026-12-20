@@ -1,0 +1,42 @@
+name: Modbus Logger verification
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.5
+    strategy:
+      matrix:
+        profile: [default, bench]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile ESP32-S3
+        shell: bash
+        run: |
+          . "$IDF_PATH/export.sh"
+          if [ "${{ matrix.profile }}" = bench ]; then
+            cat sdkconfig.ota >> sdkconfig.defaults
+            printf '\nCONFIG_LOGGER_STA=y\nCONFIG_LOGGER_NETWORK="bench"\n' >> sdkconfig.defaults
+          fi
+          idf.py set-target esp32s3
+          idf.py build
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet build WindowsTransmitter/ModbusWirelessBridge.csproj -c Release
+  simulations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: sudo apt-get update && sudo apt-get install -y libcjson1
+      - run: sh tests/run.sh
+      - run: python3 -m pip install playwright && python3 -m playwright install --with-deps chromium
+      - run: python3 tests/ui.py

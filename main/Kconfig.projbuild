@@ -1,0 +1,32 @@
+menu "Modbus Logger hardware"
+    config LOGGER_RGB_GPIO
+        int "WS2812 on-board RGB GPIO"
+        range 0 48
+        default 48
+        help
+            ESP32-S3 N16R8 boards often use GPIO48 for on-board WS2812.
+            Confirm the exact board revision before use.
+endmenu
+
+menu "Logger optional bench services"
+    config LOGGER_STA
+        bool "AP + STA with outbound MQTT telemetry"
+        default n
+    if LOGGER_STA
+        config LOGGER_NETWORK
+            string "Station SSID"
+            default ""
+        config LOGGER_PSK
+            string "Station password"
+            default ""
+        config LOGGER_BROKER
+            string "Local MQTT broker URI"
+            default ""
+        config LOGGER_TOPIC
+            string "Telemetry topic"
+            default "modbuslogger/values"
+    endif
+    config LOGGER_OTA
+        bool "Bench OTA with BOOT button and dual-slot partition table"
+        default n
+endmenu

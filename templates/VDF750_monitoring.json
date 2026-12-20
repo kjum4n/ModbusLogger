@@ -1,0 +1,759 @@
+{
+  "schema": 1,
+  "kind": "modbus-device-template",
+  "template": {
+    "name": "VDF750 · Мониторинг (VDF650 V26, U0)",
+    "registers": [
+      {
+        "id": "builtin_U0_00",
+        "name": "U0-00 Выходная частота",
+        "deviceId": "",
+        "fc": 3,
+        "addr": 28672,
+        "type": "UINT16",
+        "order": "ABCD",
+        "scale": 0.01,
+        "offset": 0,
+        "unit": "Гц",
+        "limits": {
+          "alarmLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnHigh": {
+            "enabled": false,
+            "value": 0
+          },
+          "alarmHigh": {
+            "enabled": false,
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "builtin_U0_01",
+        "name": "U0-01 Заданная частота",
+        "deviceId": "",
+        "fc": 3,
+        "addr": 28673,
+        "type": "UINT16",
+        "order": "ABCD",
+        "scale": 0.01,
+        "offset": 0,
+        "unit": "Гц",
+        "limits": {
+          "alarmLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnHigh": {
+            "enabled": false,
+            "value": 0
+          },
+          "alarmHigh": {
+            "enabled": false,
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "builtin_U0_02",
+        "name": "U0-02 Напряжение DC-шины",
+        "deviceId": "",
+        "fc": 3,
+        "addr": 28674,
+        "type": "UINT16",
+        "order": "ABCD",
+        "scale": 0.1,
+        "offset": 0,
+        "unit": "В",
+        "limits": {
+          "alarmLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnHigh": {
+            "enabled": false,
+            "value": 0
+          },
+          "alarmHigh": {
+            "enabled": false,
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "builtin_U0_03",
+        "name": "U0-03 Выходное напряжение",
+        "deviceId": "",
+        "fc": 3,
+        "addr": 28675,
+        "type": "UINT16",
+        "order": "ABCD",
+        "scale": 1,
+        "offset": 0,
+        "unit": "В",
+        "limits": {
+          "alarmLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnHigh": {
+            "enabled": false,
+            "value": 0
+          },
+          "alarmHigh": {
+            "enabled": false,
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "builtin_U0_04",
+        "name": "U0-04 Выходной ток",
+        "deviceId": "",
+        "fc": 3,
+        "addr": 28676,
+        "type": "UINT16",
+        "order": "ABCD",
+        "scale": 0.01,
+        "offset": 0,
+        "unit": "А",
+        "limits": {
+          "alarmLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnHigh": {
+            "enabled": false,
+            "value": 0
+          },
+          "alarmHigh": {
+            "enabled": false,
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "builtin_U0_05",
+        "name": "U0-05 Выходная мощность",
+        "deviceId": "",
+        "fc": 3,
+        "addr": 28677,
+        "type": "UINT16",
+        "order": "ABCD",
+        "scale": 0.1,
+        "offset": 0,
+        "unit": "кВт",
+        "limits": {
+          "alarmLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnHigh": {
+            "enabled": false,
+            "value": 0
+          },
+          "alarmHigh": {
+            "enabled": false,
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "builtin_U0_06",
+        "name": "U0-06 Выходной момент",
+        "deviceId": "",
+        "fc": 3,
+        "addr": 28678,
+        "type": "INT16",
+        "order": "ABCD",
+        "scale": 0.1,
+        "offset": 0,
+        "unit": "%",
+        "limits": {
+          "alarmLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnHigh": {
+            "enabled": false,
+            "value": 0
+          },
+          "alarmHigh": {
+            "enabled": false,
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "builtin_U0_07",
+        "name": "U0-07 Состояние DI",
+        "deviceId": "",
+        "fc": 3,
+        "addr": 28679,
+        "type": "UINT16",
+        "order": "ABCD",
+        "scale": 1,
+        "offset": 0,
+        "unit": "бит",
+        "limits": {
+          "alarmLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnHigh": {
+            "enabled": false,
+            "value": 0
+          },
+          "alarmHigh": {
+            "enabled": false,
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "builtin_U0_08",
+        "name": "U0-08 Состояние DO",
+        "deviceId": "",
+        "fc": 3,
+        "addr": 28680,
+        "type": "UINT16",
+        "order": "ABCD",
+        "scale": 1,
+        "offset": 0,
+        "unit": "бит",
+        "limits": {
+          "alarmLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnHigh": {
+            "enabled": false,
+            "value": 0
+          },
+          "alarmHigh": {
+            "enabled": false,
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "builtin_U0_09",
+        "name": "U0-09 Напряжение AI1",
+        "deviceId": "",
+        "fc": 3,
+        "addr": 28681,
+        "type": "UINT16",
+        "order": "ABCD",
+        "scale": 0.01,
+        "offset": 0,
+        "unit": "В",
+        "limits": {
+          "alarmLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnHigh": {
+            "enabled": false,
+            "value": 0
+          },
+          "alarmHigh": {
+            "enabled": false,
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "builtin_U0_10",
+        "name": "U0-10 Сигнал AI2 (В/мА)",
+        "deviceId": "",
+        "fc": 3,
+        "addr": 28682,
+        "type": "UINT16",
+        "order": "ABCD",
+        "scale": 0.01,
+        "offset": 0,
+        "unit": "В/мА",
+        "limits": {
+          "alarmLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnHigh": {
+            "enabled": false,
+            "value": 0
+          },
+          "alarmHigh": {
+            "enabled": false,
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "builtin_U0_15",
+        "name": "U0-15 Уставка PID (сырые ед.)",
+        "deviceId": "",
+        "fc": 3,
+        "addr": 28687,
+        "type": "UINT16",
+        "order": "ABCD",
+        "scale": 1,
+        "offset": 0,
+        "unit": "",
+        "limits": {
+          "alarmLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnHigh": {
+            "enabled": false,
+            "value": 0
+          },
+          "alarmHigh": {
+            "enabled": false,
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "builtin_U0_16",
+        "name": "U0-16 Обратная связь PID (сырые ед.)",
+        "deviceId": "",
+        "fc": 3,
+        "addr": 28688,
+        "type": "UINT16",
+        "order": "ABCD",
+        "scale": 1,
+        "offset": 0,
+        "unit": "",
+        "limits": {
+          "alarmLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnHigh": {
+            "enabled": false,
+            "value": 0
+          },
+          "alarmHigh": {
+            "enabled": false,
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "builtin_U0_19",
+        "name": "U0-19 Частота обратной связи",
+        "deviceId": "",
+        "fc": 3,
+        "addr": 28691,
+        "type": "UINT16",
+        "order": "ABCD",
+        "scale": 0.01,
+        "offset": 0,
+        "unit": "Гц",
+        "limits": {
+          "alarmLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnHigh": {
+            "enabled": false,
+            "value": 0
+          },
+          "alarmHigh": {
+            "enabled": false,
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "builtin_U0_25",
+        "name": "U0-25 Время после включения",
+        "deviceId": "",
+        "fc": 3,
+        "addr": 28697,
+        "type": "UINT16",
+        "order": "ABCD",
+        "scale": 1,
+        "offset": 0,
+        "unit": "мин",
+        "limits": {
+          "alarmLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnHigh": {
+            "enabled": false,
+            "value": 0
+          },
+          "alarmHigh": {
+            "enabled": false,
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "builtin_U0_26",
+        "name": "U0-26 Время работы",
+        "deviceId": "",
+        "fc": 3,
+        "addr": 28698,
+        "type": "UINT16",
+        "order": "ABCD",
+        "scale": 0.1,
+        "offset": 0,
+        "unit": "мин",
+        "limits": {
+          "alarmLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnHigh": {
+            "enabled": false,
+            "value": 0
+          },
+          "alarmHigh": {
+            "enabled": false,
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "builtin_U0_29",
+        "name": "U0-29 Частота энкодера",
+        "deviceId": "",
+        "fc": 3,
+        "addr": 28701,
+        "type": "UINT16",
+        "order": "ABCD",
+        "scale": 0.01,
+        "offset": 0,
+        "unit": "Гц",
+        "limits": {
+          "alarmLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnHigh": {
+            "enabled": false,
+            "value": 0
+          },
+          "alarmHigh": {
+            "enabled": false,
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "builtin_U0_30",
+        "name": "U0-30 Основная частота X",
+        "deviceId": "",
+        "fc": 3,
+        "addr": 28702,
+        "type": "UINT16",
+        "order": "ABCD",
+        "scale": 0.01,
+        "offset": 0,
+        "unit": "Гц",
+        "limits": {
+          "alarmLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnHigh": {
+            "enabled": false,
+            "value": 0
+          },
+          "alarmHigh": {
+            "enabled": false,
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "builtin_U0_31",
+        "name": "U0-31 Дополнительная частота Y",
+        "deviceId": "",
+        "fc": 3,
+        "addr": 28703,
+        "type": "UINT16",
+        "order": "ABCD",
+        "scale": 0.01,
+        "offset": 0,
+        "unit": "Гц",
+        "limits": {
+          "alarmLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnHigh": {
+            "enabled": false,
+            "value": 0
+          },
+          "alarmHigh": {
+            "enabled": false,
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "builtin_U0_34",
+        "name": "U0-34 Температура двигателя",
+        "deviceId": "",
+        "fc": 3,
+        "addr": 28706,
+        "type": "INT16",
+        "order": "ABCD",
+        "scale": 1,
+        "offset": 0,
+        "unit": "°C",
+        "limits": {
+          "alarmLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnHigh": {
+            "enabled": false,
+            "value": 0
+          },
+          "alarmHigh": {
+            "enabled": false,
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "builtin_U0_45",
+        "name": "U0-45 Информация о неисправности",
+        "deviceId": "",
+        "fc": 3,
+        "addr": 28717,
+        "type": "UINT16",
+        "order": "ABCD",
+        "scale": 1,
+        "offset": 0,
+        "unit": "код",
+        "limits": {
+          "alarmLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnHigh": {
+            "enabled": false,
+            "value": 0
+          },
+          "alarmHigh": {
+            "enabled": false,
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "builtin_U0_59",
+        "name": "U0-59 Заданная частота, %",
+        "deviceId": "",
+        "fc": 3,
+        "addr": 28731,
+        "type": "UINT16",
+        "order": "ABCD",
+        "scale": 0.01,
+        "offset": 0,
+        "unit": "%",
+        "limits": {
+          "alarmLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnHigh": {
+            "enabled": false,
+            "value": 0
+          },
+          "alarmHigh": {
+            "enabled": false,
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "builtin_U0_60",
+        "name": "U0-60 Рабочая частота, %",
+        "deviceId": "",
+        "fc": 3,
+        "addr": 28732,
+        "type": "UINT16",
+        "order": "ABCD",
+        "scale": 0.01,
+        "offset": 0,
+        "unit": "%",
+        "limits": {
+          "alarmLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnHigh": {
+            "enabled": false,
+            "value": 0
+          },
+          "alarmHigh": {
+            "enabled": false,
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "builtin_U0_61",
+        "name": "U0-61 Состояние ПЧ",
+        "deviceId": "",
+        "fc": 3,
+        "addr": 28733,
+        "type": "UINT16",
+        "order": "ABCD",
+        "scale": 1,
+        "offset": 0,
+        "unit": "код",
+        "limits": {
+          "alarmLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnHigh": {
+            "enabled": false,
+            "value": 0
+          },
+          "alarmHigh": {
+            "enabled": false,
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "builtin_U0_62",
+        "name": "U0-62 Код текущей аварии",
+        "deviceId": "",
+        "fc": 3,
+        "addr": 28734,
+        "type": "UINT16",
+        "order": "ABCD",
+        "scale": 1,
+        "offset": 0,
+        "unit": "код",
+        "limits": {
+          "alarmLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnLow": {
+            "enabled": false,
+            "value": 0
+          },
+          "warnHigh": {
+            "enabled": false,
+            "value": 0
+          },
+          "alarmHigh": {
+            "enabled": false,
+            "value": 0
+          }
+        }
+      }
+    ]
+  }
+}
