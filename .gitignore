@@ -7,3 +7,4 @@ WindowsTransmitter/bin/
 WindowsTransmitter/obj/
 __pycache__/
 rtu_*.csv
+firmware-*/

@@ -1,5 +1,7 @@
 @echo off
-cd /d "%~dp0"
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0FLASH.ps1"
+setlocal DisableDelayedExpansion
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0FLASH.ps1" "%~1"
+set "RESULT=%ERRORLEVEL%"
 echo.
 pause
+exit /b %RESULT%

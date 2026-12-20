@@ -1,4 +1,6 @@
-# Modbus RTU Logger & Transmitter 0.6.0-rc2
+# Modbus RTU Logger & Transmitter 0.6.0-rc3
+
+В rc3 исправлен выбор каталога Windows. Запускайте BUILD.cmd и FLASH.cmd из папки новой версии. Старый sdkconfig остаётся на месте. Изменений алгоритмов опроса, MQTT и OTA относительно rc2 нет.
 
 Стендовый кандидат на основе 01_CURRENT_PROJECT/ModbusLogger_v0.5.89_GitHub.zip. Полный комплект исходников. Бинарники ESP32 и Windows не включены. Рабочая версия для возврата — 0.5.89. Все изменения интегрированы в один выпуск.
 
