@@ -1,0 +1,9 @@
+build*/
+sdkconfig
+sdkconfig.old
+sdkconfig.local*
+managed_components/
+WindowsTransmitter/bin/
+WindowsTransmitter/obj/
+__pycache__/
+rtu_*.csv
