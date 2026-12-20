@@ -1,0 +1,24 @@
+name: Package pinned components
+on:
+  push:
+    branches: [build/offline-dependencies-rc4]
+permissions:
+  contents: read
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.5
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: |
+          . "$IDF_PATH/export.sh"
+          sed -i 's/\^3.0.0/3.1.1/' main/idf_component.yml
+          echo '  espressif/usb_host_cdc_acm: "2.5.0"' >> main/idf_component.yml
+          idf.py set-target esp32s3
+          cat managed_components/*/CMakeLists.txt
+          tar czf sources.tar.gz managed_components dependencies.lock
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ESP-IDF-components
+          path: sources.tar.gz
