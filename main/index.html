@@ -331,10 +331,28 @@ header.header-layout .header-brand h1{white-space:nowrap;font-size:17px}
 <section id="archive" class="page hidden">
 <div class="panel">
   <h2>Архивация</h2>
+<details id="netBox"><summary>Wi-Fi и MQTT · <span id="netState">открыть настройки</span></summary>
+<p>Параметры применяются после перезапуска. Точка доступа сохранится. Пароли при каждом сохранении вводите заново.</p>
+<div class="controls">
+<label>SSID 2,4 ГГц <input id="netSsid" maxlength="32" autocomplete="off"></label>
+<label>Пароль сети <input id="netKey" type="password" maxlength="63" autocomplete="new-password"></label>
+<label>Адрес брокера <input id="netHost" placeholder="192.168.1.10" maxlength="127"></label>
+<label>Порт <input id="netPort" type="number" min="1" max="65535" value="1883"></label>
+<label><input id="netTls" type="checkbox" onchange="$('netPort').value=this.checked?8883:1883"> TLS</label>
+<label>Логин <input id="netUser" maxlength="64" autocomplete="off"></label>
+<label>Пароль MQTT <input id="netPass" type="password" maxlength="96" autocomplete="new-password"></label>
+<label>Тема <input id="netTopic" value="modbuslogger/values" maxlength="128"></label>
+<label>Период, с <input id="netSeconds" type="number" min="1" max="3600" value="2"></label>
+</div>
+<p>При отключённом TLS данные MQTT идут открытым текстом. Используйте доверенную сеть. Ввод настроек через точку доступа выполняется по HTTP.</p>
+<div class="controls"><button onclick="saveNetwork(false)">Сохранить с BOOT</button>
+<button onclick="saveNetwork(true)">Удалить настройки с BOOT</button></div>
+<p id="netMessage"></p></details>
+
 <details><summary>Аварийная запись · <span id="eventState">—</span></summary>
 <p>До 120 с перед первой аварией по настроенным пределам и 60 с после. Снимок хранится в ОЗУ до перезапуска или сброса. При выбранной и подключённой USB-флешке сохраняется копия event_*.csv.</p>
 <a href="/api/event" download="event.csv" id="eventLink" hidden>Скачать событие CSV</a>
-<button onclick="if(confirm('Удалить аварийный снимок из RAM?'))fetch('/api/event/reset',{method:'POST'}).then(r=>{if(!r.ok)alert('Дождитесь окончания записи')})">Сбросить и взвести</button></details><details id="updateBox" hidden><summary>Стендовое обновление OTA</summary>
+<button onclick="if(confirm('Удалить аварийный снимок из RAM?'))fetch('/api/event/reset',{method:'POST'}).then(r=>{if(!r.ok)alert('Дождитесь окончания записи')})">Сбросить и взвести</button></details><details id="updateBox" hidden><summary>Обновление прошивки OTA</summary>
 <p>Удерживайте BOOT во время загрузки. Отпустите перед перезагрузкой. После проверки подтвердите версию до следующего перезапуска.</p>
 <input type="file" id="bin" accept=".bin"><button onclick="updateFirmware(false)">Загрузить приложение</button><button onclick="updateFirmware(true)">Подтвердить с BOOT</button></details>
 <p>SPIFFS · до 1 МиБ на файл, всего до 3 МиБ. USB · до 512 МиБ на файл.</p>
@@ -414,6 +432,35 @@ function monitorExtras(d){
  }
  $('formula').textContent=Number.isFinite(result)?result.toFixed(4)+(op==='%'?' %':''):'—';
 }
+let netLoaded=false;
+async function showNetwork(){
+ const box=$('netBox');if(!box.open)return;
+ try{
+  const r=await fetch('/api/network',{cache:'no-store'});
+  if(!r.ok)throw Error('HTTP '+r.status);
+  const n=await r.json();
+  $('netState').textContent=n.pending?'Ожидает перезапуска':!n.host?'Не настроено':
+    'Wi-Fi '+(n.wifi?'подключён':'нет связи')+' · MQTT '+(n.connected?'подключён':'нет связи')+' · отправлено '+n.sent+' · ошибок '+n.errors;
+  if(!netLoaded){
+   for(const key of ['ssid','host','port','user','topic','seconds'])$('net'+key[0].toUpperCase()+key.slice(1)).value=n[key];
+   $('netTls').checked=n.tls;netLoaded=true;
+  }
+ }catch(e){$('netState').textContent=e.message}
+}
+async function saveNetwork(clear){
+ const data=clear?{clear:true}:{ssid:val('netSsid'),psk:val('netKey'),host:val('netHost').trim(),port:+val('netPort'),tls:$('netTls').checked,user:val('netUser'),password:val('netPass'),topic:val('netTopic'),seconds:+val('netSeconds')};
+ if(!clear&&(!data.ssid||!/^[a-zA-Z0-9.-]+$/.test(data.host)||!data.topic||/[#+]/.test(data.topic)))return alert('Проверьте SSID, адрес без протокола и тему.');
+ if(!confirm((clear?'Удалить настройки сети и MQTT?':'Заменить параметры сети и MQTT?')+' Нажмите и удерживайте BOOT до ответа.'))return;
+ try{
+  const r=await fetch('/api/network',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+  if(!r.ok)throw Error(r.status===409?'Удерживайте BOOT. Если настройки уже сохранены, выполните перезапуск.':'Проверьте параметры и доступность NVS. HTTP '+r.status);
+  $('netKey').value=$('netPass').value='';
+  $('netMessage').textContent='Готово. Отпустите BOOT и перезапустите устройство.';
+  await showNetwork();
+ }catch(e){$('netMessage').textContent=e.message}
+}
+document.getElementById('netBox').addEventListener('toggle',showNetwork);setInterval(showNetwork,5000);
+
 async function updateFirmware(accept){
  const body=accept?'OK':$('bin').files[0];if(!body||!confirm('BOOT нажат?'))return;
  const r=await fetch(accept?'/api/confirm':'/api/ota',{method:'POST',body});

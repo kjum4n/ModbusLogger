@@ -16,3 +16,7 @@ gcc -std=gnu17 -Wall -Wextra -Werror -I"$tmp" tests/archive.c -o "$tmp/archive"
 python3 -B tests/rtu.py
 gcc -std=gnu17 -Wall -Wextra -Werror -Imain -I"$tmp" tests/record_io.c -o "$tmp/record"
 (cd "$tmp" && ./record)
+sed -n '/^typedef struct {/,/^static network_settings_t net=/p;/^static bool network_valid(/,/^}/p' main/network.inc > "$tmp/network_generated.h"
+gcc -std=gnu17 -Wall -Wextra -Werror -I"$tmp" tests/network.c -o "$tmp/net"
+"$tmp/net"
+python3 tests/profile.py

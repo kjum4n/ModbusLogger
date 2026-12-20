@@ -4,3 +4,5 @@ UI mock PASS [ 0, 173 ]
 PASS: 100..1000 ms, USB fallback, SPIFFS pruning with mock capacity
 PASS: passive parser, fragmented replies, exception, bad CRC and write refusal
 PASS: event CSV, 28960 rows, no overwrite, reset
+PASS: empty setup, SSID, port, broker host, PSK and MQTT topic validation
+PASS: OTA + MQTT defaults, dual slots and unchanged NVS/SPIFFS offsets

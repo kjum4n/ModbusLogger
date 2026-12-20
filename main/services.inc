@@ -8,6 +8,7 @@ static bool ap_socket(int fd){
 }
 #ifdef CONFIG_LOGGER_STA
 #include "mqtt_client.h"
+#include "network.inc"
 static esp_mqtt_client_handle_t publisher;
 static esp_err_t ap_http_only(httpd_handle_t h,int fd){
     (void)h;
@@ -15,23 +16,36 @@ static esp_err_t ap_http_only(httpd_handle_t h,int fd){
 }
 static void station_event(void *ctx,esp_event_base_t base,int32_t id,void *data){
     (void)ctx;(void)data;
+    if(base==IP_EVENT&&id==IP_EVENT_STA_GOT_IP)sta_ready=true;
     if(base==WIFI_EVENT&&(id==WIFI_EVENT_STA_START||id==WIFI_EVENT_STA_DISCONNECTED)){
-        esp_wifi_connect();
+        sta_ready=false;broker_ready=false;
+        if(net.ssid[0])esp_wifi_connect();
     }
 }
 static void start_publisher(void){
-    if(!strlen(CONFIG_LOGGER_BROKER))return;
-    esp_mqtt_client_config_t config={.broker.address.uri=CONFIG_LOGGER_BROKER};
+    if(!network_valid(&net))return;
+    esp_mqtt_client_config_t config={
+        .broker.address.hostname=net.host,
+        .broker.address.port=net.port,
+        .broker.address.transport=net.tls?MQTT_TRANSPORT_OVER_SSL:MQTT_TRANSPORT_OVER_TCP,
+        .broker.verification.crt_bundle_attach=net.tls?esp_crt_bundle_attach:NULL,
+        .credentials.username=net.user[0]?net.user:NULL,
+        .credentials.authentication.password=net.password[0]?net.password:NULL
+    };
     publisher=esp_mqtt_client_init(&config);
-    if(publisher)ESP_ERROR_CHECK(esp_mqtt_client_start(publisher));
+    if(publisher&&(esp_mqtt_client_register_event(publisher,ESP_EVENT_ANY_ID,broker_event,NULL)!=ESP_OK||
+                   esp_mqtt_client_start(publisher)!=ESP_OK)){
+        ESP_LOGE(TAG,"MQTT startup failed");
+        esp_mqtt_client_destroy(publisher);publisher=NULL;
+    }
 }
 static void publish_task(void *arg){
     (void)arg;
     char *msg=malloc(24576);
     if(!msg){vTaskDelete(NULL);return;}
     while(1){
-        vTaskDelay(pdMS_TO_TICKS(2000));
-        if(!publisher||!acquisition_enabled||xSemaphoreTake(live_guard,pdMS_TO_TICKS(20))!=pdTRUE)continue;
+        vTaskDelay(pdMS_TO_TICKS(1000U*net.seconds));
+        if(!publisher||!broker_ready||!acquisition_enabled||xSemaphoreTake(live_guard,pdMS_TO_TICKS(20))!=pdTRUE)continue;
         size_t used=1;msg[0]='[';
         for(size_t i=0;i<live_count;i++){
             live_item_t *v=&live[i];
@@ -43,16 +57,21 @@ static void publish_task(void *arg){
         }
         xSemaphoreGive(live_guard);
         msg[used++]=']';msg[used]=0;
-        esp_mqtt_client_publish(publisher,CONFIG_LOGGER_TOPIC,msg,(int)used,0,0);
+        if(used<=2)continue;
+        if(esp_mqtt_client_publish(publisher,net.topic,msg,(int)used,0,0)<0)failed_publish++;
+        else published++;
     }
 }
 #endif
 #ifdef CONFIG_LOGGER_OTA
 #include "esp_ota_ops.h"
+#ifndef CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE
+#error "Use the supplied OTA sdkconfig.defaults with rollback enabled"
+#endif
 #include "esp_app_desc.h"
 #include "driver/gpio.h"
 static esp_err_t ota_post(httpd_req_t *req){
-    if(acquisition_enabled||scan_running||transmitter_mode||transmitter_client||gpio_get_level(GPIO_NUM_0))
+    if(poll_in_flight||acquisition_enabled||scan_running||transmitter_mode||transmitter_client||gpio_get_level(GPIO_NUM_0))
         return json_reply(req,"{}",409);
     const esp_partition_t *next=esp_ota_get_next_update_partition(NULL);
     if(!next||req->content_len>next->size||req->content_len<1024)return json_reply(req,"{}",400);

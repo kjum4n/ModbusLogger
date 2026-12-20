@@ -42,7 +42,7 @@
 #include "led_strip.h"
 #include "sdkconfig.h"
 
-#define FW_VERSION "0.6.0-rc1"
+#define FW_VERSION "0.6.0-rc2"
 #define AP_SSID_PREFIX "Modbus-Logger"
 #define AP_PASSWORD "12345678"
 #define SETTINGS_CAP 24576
@@ -1520,13 +1520,17 @@ static esp_err_t initialize_storage(httpd_req_t *req){
  return json_reply(req,"{}",internal_ready?200:503);
 }
 static void web_start(void) {
-    httpd_config_t cfg=HTTPD_DEFAULT_CONFIG();cfg.max_uri_handlers=40;cfg.stack_size=8192;cfg.max_open_sockets=6;
+    httpd_config_t cfg=HTTPD_DEFAULT_CONFIG();cfg.max_uri_handlers=40;cfg.stack_size=12288;cfg.max_open_sockets=6;
     httpd_handle_t h=NULL;
 #ifdef CONFIG_LOGGER_STA
     cfg.open_fn=ap_http_only;
 #endif
     ESP_ERROR_CHECK(httpd_start(&h,&cfg));
     httpd_uri_t routes[]={
+#ifdef CONFIG_LOGGER_STA
+        {.uri="/api/network",.method=HTTP_GET,.handler=net_get},
+        {.uri="/api/network",.method=HTTP_POST,.handler=net_post},
+#endif
         {.uri="/api/event",.method=HTTP_GET,.handler=event_get},
         {.uri="/api/event/reset",.method=HTTP_POST,.handler=event_reset},
 #ifdef CONFIG_LOGGER_OTA
@@ -1579,16 +1583,20 @@ static void wifi_start(void) {
     ap.ap.channel=6;ap.ap.max_connection=4;ap.ap.authmode=WIFI_AUTH_WPA2_PSK;
     ESP_LOGI(TAG, "Wi-Fi AP SSID: %s", ap_ssid);
 #ifdef CONFIG_LOGGER_STA
-    esp_netif_create_default_wifi_sta();
-    ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT,ESP_EVENT_ANY_ID,station_event,NULL));
-    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_APSTA));
-    wifi_config_t station={0};
-    if(!strlen(CONFIG_LOGGER_NETWORK)||strlen(CONFIG_LOGGER_NETWORK)>=sizeof(station.sta.ssid)||
-       strlen(CONFIG_LOGGER_PSK)>=sizeof(station.sta.password))abort();
-    memcpy(station.sta.ssid,CONFIG_LOGGER_NETWORK,strlen(CONFIG_LOGGER_NETWORK));
-    memcpy(station.sta.password,CONFIG_LOGGER_PSK,strlen(CONFIG_LOGGER_PSK));
+    net_load();
     ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));
-    ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA,&station));
+    if(network_valid(&net)){
+        esp_netif_create_default_wifi_sta();
+        ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT,ESP_EVENT_ANY_ID,station_event,NULL));
+        ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT,IP_EVENT_STA_GOT_IP,station_event,NULL));
+        ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_APSTA));
+        wifi_config_t station={0};
+        memcpy(station.sta.ssid,net.ssid,strlen(net.ssid));
+        memcpy(station.sta.password,net.psk,strlen(net.psk));
+        ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA,&station));
+    }else{
+        ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_AP));
+    }
 #else
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_AP));
 #endif
