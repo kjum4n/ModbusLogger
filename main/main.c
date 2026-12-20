@@ -42,7 +42,7 @@
 #include "led_strip.h"
 #include "sdkconfig.h"
 
-#define FW_VERSION "0.6.0-rc4"
+#define FW_VERSION "0.6.0-rc5"
 #define AP_SSID_PREFIX "Modbus-Logger"
 #define AP_PASSWORD "12345678"
 #define SETTINGS_CAP 24576
@@ -1608,6 +1608,14 @@ static void wifi_start(void) {
 #endif
 }
 void app_main(void) {
+#ifndef CONFIG_SPIRAM
+    // Control image only. Never attempt to run the logger without its buffers.
+    for (;;) {
+        ESP_LOGW(TAG,"DIAG %s NO_PSRAM ALIVE uptime_ms=%lld",FW_VERSION,(long long)(esp_timer_get_time()/1000));
+        vTaskDelay(pdMS_TO_TICKS(2000));
+    }
+#endif
+    ESP_LOGI(TAG,"LOGGER %s APP_MAIN PSRAM free=%u",FW_VERSION,(unsigned)heap_caps_get_free_size(MALLOC_CAP_SPIRAM));
     live=heap_caps_calloc(LIVE_MAX,sizeof(*live),MALLOC_CAP_SPIRAM);
     csv_copy=heap_caps_calloc(LIVE_MAX,sizeof(*live),MALLOC_CAP_SPIRAM);
     web_copy=heap_caps_calloc(LIVE_MAX,sizeof(*live),MALLOC_CAP_SPIRAM);

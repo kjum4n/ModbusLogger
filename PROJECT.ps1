@@ -49,7 +49,7 @@ if(Test-Path -LiteralPath (Join-Path $source 'sdkconfig')){
 }
 $required = @('CONFIG_IDF_TARGET="esp32s3"','CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions_ota.csv"',
     'CONFIG_LOGGER_STA=y','CONFIG_LOGGER_OTA=y','CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y',
-    'CONFIG_SPIRAM=y','CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y')
+    'CONFIG_ESPTOOLPY_FLASHFREQ_40M=y','CONFIG_SPIRAM_MEMTEST=y','CONFIG_SPIRAM=y','CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y')
 function Assert-LoggerConfiguration {
     $cfg = Get-Content -LiteralPath (Join-Path $work 'sdkconfig')
     foreach($entry in $required){
