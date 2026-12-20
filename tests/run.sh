@@ -16,7 +16,11 @@ gcc -std=gnu17 -Wall -Wextra -Werror -I"$tmp" tests/archive.c -o "$tmp/archive"
 python3 -B tests/rtu.py
 gcc -std=gnu17 -Wall -Wextra -Werror -Imain -I"$tmp" tests/record_io.c -o "$tmp/record"
 (cd "$tmp" && ./record)
-sed -n '/^typedef struct {/,/^static network_settings_t net=/p;/^static bool network_valid(/,/^}/p' main/network.inc > "$tmp/network_generated.h"
-gcc -std=gnu17 -Wall -Wextra -Werror -I"$tmp" tests/network.c -o "$tmp/net"
-"$tmp/net"
 python3 tests/profile.py
+for ipv6 in 0 1; do
+    gcc -std=gnu17 -Wall -Wextra -Werror -DCONFIG_LWIP_IPV6=$ipv6 tests/ap_address.c -o "$tmp/ap"
+    "$tmp/ap"
+done
+gcc -std=gnu17 -Wall -Wextra -Werror -Imain tests/pins.c -o "$tmp/pins"
+"$tmp/pins"
+echo "PASS: SP3485EEN pin validation"

@@ -3,7 +3,9 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include "esp_err.h"
-void ftdi_transport_init(void);
+#include "sdkconfig.h"
+#include "sp3485.h"
+void ftdi_transport_init(serial_hw_t selected);
 const char *ftdi_transport_state(void);
 bool ftdi_adapter_available(void);
 esp_err_t ftdi_modbus_read(uint8_t slave,uint8_t fn,uint16_t addr,uint16_t count,

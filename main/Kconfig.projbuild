@@ -9,9 +9,6 @@ menu "Modbus Logger hardware"
 endmenu
 
 menu "Logger services"
-    config LOGGER_STA
-        bool "Enable Wi-Fi station and MQTT setup"
-        default y
     config LOGGER_OTA
         bool "Enable OTA with physical BOOT confirmation"
         default y

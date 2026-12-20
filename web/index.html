@@ -314,7 +314,17 @@ header.header-layout .header-brand h1{white-space:nowrap;font-size:17px}
 </header><span id="status" style="display:none" aria-hidden="true"></span><div id="eventLine" class="eventline" role="button" tabindex="0" title="Открыть журнал событий" onclick="openEventLog()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openEventLog()}">#0000 · Система загружается…</div>
 <div id="eventOverlay" class="event-overlay hidden" onclick="if(event.target===this)closeEventLog()"><div class="event-dialog" role="dialog" aria-modal="true" aria-label="Журнал событий"><div class="row" style="justify-content:space-between"><h3>Журнал событий</h3><div class="row"><button onclick="copyEvents()">Копировать</button><button onclick="closeEventLog()">Закрыть</button></div></div><div id="eventHistory" class="event-history"></div></div></div><div class="mobile-nav-bar"><button type="button" aria-label="Открыть разделы" aria-controls="nav" aria-expanded="false" id="mobileNavToggle" onclick="toggleMobileNav()">☰ Разделы</button><span id="mobileNavTitle">Конфигурация порта</span></div><div class="mobile-nav-backdrop" id="mobileNavBackdrop" onclick="closeMobileNav()" aria-hidden="true"></div><div class="layout"><nav id="nav" aria-label="Разделы приложения"></nav><main class="body">
 
-<section id="mode" class="page hidden"><div class="panel"><h2>Переключение режима</h2><p class="muted">Логгер опрашивает регистры и сохраняет архивы. Трансмиттер передаёт необработанные байты FTDI RS-485 через Wi-Fi в клиент Windows; опрос и архивация выключаются.</p><div class="controls" style="align-items:center;gap:12px;flex-wrap:wrap"><label><input type="radio" name="bridgeMode" id="modeLogger" value="logger" checked> Логгер</label><label><input type="radio" name="bridgeMode" id="modeTransmitter" value="transmitter"> Трансмиттер</label><button class="primary" onclick="saveMode()">Применить режим</button></div><p id="modeState" class="muted">Текущий режим: Логгер</p><p class="muted">Адрес TCP-моста: 192.168.4.1:1502. На компьютере подключитесь к Wi-Fi Modbus-Logger-XX (XX — последние 2 символа MAC ESP32; пароль 12345678) и запустите Windows-клиент из папки WindowsTransmitter. Требуется установленная виртуальная COM-пара (com0com). Интерфейс не предназначен для подключения к публичным сетям.</p></div></section>
+<section id="mode" class="page hidden"><div class="panel"><h2>Переключение режима</h2>
+<details id="hwPanel"><summary>Адаптер RS-485 · FTDI / SP3485EEN</summary>
+<div class="controls">
+<label>Интерфейс <select id="hwSource"><option value="0">USB FTDI</option><option value="1">SP3485EEN · UART1</option></select></label>
+<label>TX → DI <input id="hwTx" type="number" min="4" max="18" value="17"></label>
+<label>RX ← RO <input id="hwRx" type="number" min="4" max="18" value="18"></label>
+<label>DE + /RE <input id="hwDe" type="number" min="4" max="18" value="16"></label>
+<button id="hwApply" disabled onclick="saveSerialHw()">Сохранить с BOOT</button>
+</div>
+<p>Укажите свободные GPIO 4–18. Остановите опрос, сканер и трансмиттер. Удерживайте BOOT при сохранении. Отпустите BOOT и перезапустите плату.</p>
+<p id="hwResult" role="status"></p></details><p class="muted">Логгер опрашивает регистры и сохраняет архивы. Трансмиттер передаёт необработанные байты RS-485 через Wi-Fi в клиент Windows; опрос и архивация выключаются.</p><div class="controls" style="align-items:center;gap:12px;flex-wrap:wrap"><label><input type="radio" name="bridgeMode" id="modeLogger" value="logger" checked> Логгер</label><label><input type="radio" name="bridgeMode" id="modeTransmitter" value="transmitter"> Трансмиттер</label><button class="primary" onclick="saveMode()">Применить режим</button></div><p id="modeState" class="muted">Текущий режим: Логгер</p><p class="muted">Адрес TCP-моста: 192.168.4.1:1502. На компьютере подключитесь к Wi-Fi Modbus-Logger-XX (XX — последние 2 символа MAC ESP32; пароль 12345678) и запустите Windows-клиент из папки WindowsTransmitter. Требуется установленная виртуальная COM-пара (com0com). Интерфейс не предназначен для подключения к публичным сетям.</p></div></section>
 <section id="monitor" class="page"><div class="panel"><h2>Работа с регистрами</h2><div class="controls monitor-action" style="gap:8px;flex-wrap:wrap"><label style="display:flex;align-items:center;gap:6px;font-size:13px">Период опроса, мс <input id="pollMs" type="number" min="200" style="width:98px"></label><button onclick="persist()">Сохранить</button><button id="pollToggle" class="primary" onclick="togglePolling()">Запустить опрос и архивацию</button></div><div class="scroll"><div class="controls"><select id="numBase"><option value="10">DEC</option><option value="16">HEX</option><option value="2">BIN</option></select><label>Знаков <select id="precision"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option>6</option><option>9</option></select></label>
 <label>Строка А <input id="argA" style="width:65px" type="number" value="1" min="1"></label><select id="operation"><option>%</option><option>+</option><option>-</option><option>*</option><option>/</option></select><label>Строка Б <input id="argB" style="width:65px" type="number" value="2" min="1"></label><b id="formula"></b><label>Бит А <input id="bitNo" type="number" value="0" min="0" max="31" style="width:65px"></label><b id="bitValue"></b></div><table><thead><tr><th>Параметр</th><th>Slave ID</th><th>Адрес</th><th>Значение</th><th>Статус</th><th>Новое значение</th><th>Запись</th></tr></thead><tbody id="liveRows"></tbody></table></div></div></section>
 <section id="devices" class="page hidden"><div class="panel"><h2>Редактор регистров</h2><p class="muted">У каждого регистра собственный числовой Slave ID (1–247). Несколько адресов опрашиваются по одной шине RS-485.</p><div class="grid" id="regForm">
@@ -331,23 +341,7 @@ header.header-layout .header-brand h1{white-space:nowrap;font-size:17px}
 <section id="archive" class="page hidden">
 <div class="panel">
   <h2>Архивация</h2>
-<details id="netBox"><summary>Wi-Fi и MQTT · <span id="netState">открыть настройки</span></summary>
-<p>Параметры применяются после перезапуска. Точка доступа сохранится. Пароли при каждом сохранении вводите заново.</p>
-<div class="controls">
-<label>SSID 2,4 ГГц <input id="netSsid" maxlength="32" autocomplete="off"></label>
-<label>Пароль сети <input id="netKey" type="password" maxlength="63" autocomplete="new-password"></label>
-<label>Адрес брокера <input id="netHost" placeholder="192.168.1.10" maxlength="127"></label>
-<label>Порт <input id="netPort" type="number" min="1" max="65535" value="1883"></label>
-<label><input id="netTls" type="checkbox" onchange="$('netPort').value=this.checked?8883:1883"> TLS</label>
-<label>Логин <input id="netUser" maxlength="64" autocomplete="off"></label>
-<label>Пароль MQTT <input id="netPass" type="password" maxlength="96" autocomplete="new-password"></label>
-<label>Тема <input id="netTopic" value="modbuslogger/values" maxlength="128"></label>
-<label>Период, с <input id="netSeconds" type="number" min="1" max="3600" value="2"></label>
-</div>
-<p>При отключённом TLS данные MQTT идут открытым текстом. Используйте доверенную сеть. Ввод настроек через точку доступа выполняется по HTTP.</p>
-<div class="controls"><button onclick="saveNetwork(false)">Сохранить с BOOT</button>
-<button onclick="saveNetwork(true)">Удалить настройки с BOOT</button></div>
-<p id="netMessage"></p></details>
+
 
 <details><summary>Аварийная запись · <span id="eventState">—</span></summary>
 <p>До 120 с перед первой аварией по настроенным пределам и 60 с после. Снимок хранится в ОЗУ до перезапуска или сброса. При выбранной и подключённой USB-флешке сохраняется копия event_*.csv.</p>
@@ -432,34 +426,7 @@ function monitorExtras(d){
  }
  $('formula').textContent=Number.isFinite(result)?result.toFixed(4)+(op==='%'?' %':''):'—';
 }
-let netLoaded=false;
-async function showNetwork(){
- const box=$('netBox');if(!box.open)return;
- try{
-  const r=await fetch('/api/network',{cache:'no-store'});
-  if(!r.ok)throw Error('HTTP '+r.status);
-  const n=await r.json();
-  $('netState').textContent=n.pending?'Ожидает перезапуска':!n.host?'Не настроено':
-    'Wi-Fi '+(n.wifi?'подключён':'нет связи')+' · MQTT '+(n.connected?'подключён':'нет связи')+' · отправлено '+n.sent+' · ошибок '+n.errors;
-  if(!netLoaded){
-   for(const key of ['ssid','host','port','user','topic','seconds'])$('net'+key[0].toUpperCase()+key.slice(1)).value=n[key];
-   $('netTls').checked=n.tls;netLoaded=true;
-  }
- }catch(e){$('netState').textContent=e.message}
-}
-async function saveNetwork(clear){
- const data=clear?{clear:true}:{ssid:val('netSsid'),psk:val('netKey'),host:val('netHost').trim(),port:+val('netPort'),tls:$('netTls').checked,user:val('netUser'),password:val('netPass'),topic:val('netTopic'),seconds:+val('netSeconds')};
- if(!clear&&(!data.ssid||!/^[a-zA-Z0-9.-]+$/.test(data.host)||!data.topic||/[#+]/.test(data.topic)))return alert('Проверьте SSID, адрес без протокола и тему.');
- if(!confirm((clear?'Удалить настройки сети и MQTT?':'Заменить параметры сети и MQTT?')+' Нажмите и удерживайте BOOT до ответа.'))return;
- try{
-  const r=await fetch('/api/network',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
-  if(!r.ok)throw Error(r.status===409?'Удерживайте BOOT. Если настройки уже сохранены, выполните перезапуск.':'Проверьте параметры и доступность NVS. HTTP '+r.status);
-  $('netKey').value=$('netPass').value='';
-  $('netMessage').textContent='Готово. Отпустите BOOT и перезапустите устройство.';
-  await showNetwork();
- }catch(e){$('netMessage').textContent=e.message}
-}
-document.getElementById('netBox').addEventListener('toggle',showNetwork);setInterval(showNetwork,5000);
+
 
 async function updateFirmware(accept){
  const body=accept?'OK':$('bin').files[0];if(!body||!confirm('BOOT нажат?'))return;
@@ -556,7 +523,33 @@ async function csvWindow(older=false){
  return raw.slice(0,raw.lastIndexOf('\n')+1);
 }
 
-async function ensureFtdiAvailable(){try{const r=await fetch('/api/modbus/live',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();if(d.transport!=='CONNECTED'){alert('Невозможно запустить опрос, архивирование или сканирование: USB–RS485 адаптер FTDI не подключён. Подключите адаптер и повторите попытку.');return false;}return true;}catch(e){alert('Не удалось проверить состояние USB–RS485 адаптера: '+e.message);return false;}}
+async function readSerialHw(){
+ if(!$('hwPanel').open)return;
+ $('hwApply').disabled=true;
+ try{
+  const r=await fetch('/api/serial-hw',{cache:'no-store'});
+  if(!r.ok)throw Error('HTTP '+r.status);
+  const v=await r.json();
+  $('hwSource').value=String(v.enabled);
+  $('hwTx').value=v.tx;$('hwRx').value=v.rx;$('hwDe').value=v.de;
+  $('hwResult').textContent=v.enabled?'Активен UART1 · SP3485EEN':'Активен USB FTDI';
+  $('hwApply').disabled=false;
+ }catch(e){$('hwResult').textContent=e.message}
+}
+document.getElementById('hwPanel').addEventListener('toggle',readSerialHw);
+async function saveSerialHw(){
+ const pins=['hwTx','hwRx','hwDe'].map(k=>Number($(k).value));
+ if(pins.some(x=>!Number.isInteger(x)||x<4||x>18)||new Set(pins).size!==3){
+  $('hwResult').textContent='Нужны три разных GPIO от 4 до 18';return;
+ }
+ const [tx,rx,de]=pins;
+ try{
+  const r=await fetch('/api/serial-hw',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:Number($('hwSource').value),tx,rx,de})});
+  if(!r.ok)throw Error(r.status===409?'Остановите обмен и удерживайте BOOT':'Ошибка сохранения GPIO, HTTP '+r.status);
+  $('hwResult').textContent='Сохранено. Отпустите BOOT и нажмите RESET. До перезапуска работает прежний интерфейс.';
+ }catch(e){$('hwResult').textContent=e.message}
+}
+async function ensureFtdiAvailable(){try{const r=await fetch('/api/modbus/live',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const d=await r.json();if(d.transport!=='CONNECTED'){alert('Невозможно запустить опрос, архивирование или сканирование: Адаптер RS-485 не подключён. Подключите адаптер и повторите попытку.');return false;}return true;}catch(e){alert('Не удалось проверить состояние USB–RS485 адаптера: '+e.message);return false;}}
 async function startScan(){if($('scanStart').disabled)return;if(!(await ensureFtdiAvailable()))return;if(pollingEnabled||deviceMode==='transmitter'){alert('Останови опрос и переключись в режим логгера');return;}scanSince=Date.now();const obj={fast:val('scanDepth')==='fast',deep:val('scanDepth')==='deep',mask:Number(val('fcMask')),timeout:+val('timeoutMs'),retries:+val('retries'),from:Number($('scanFrom').value),to:Number($('scanTo').value),regFrom:Number($('scanRegFrom').value),regTo:Number($('scanRegTo').value),baud:Number($('scanBaud').value),format:$('scanFormat').value};if(!Number.isInteger(obj.from)||!Number.isInteger(obj.to)||obj.from<1||obj.to>247||obj.from>obj.to||obj.to-obj.from>49){alert('Укажи диапазон не более 50 Slave ID');return;}if(!Number.isInteger(obj.regFrom)||!Number.isInteger(obj.regTo)||obj.regFrom<0||obj.regTo>65535||obj.regFrom>obj.regTo){alert('Укажи диапазон регистров от 0 до 65535 (начало не больше конца)');return;}if(!confirm('Начать только чтение регистров? На некоторых устройствах запросы к несуществующим адресам могут вызывать диагностические события.'))return;try{const r=await fetch('/api/modbus/scan/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj)});if(!r.ok)throw Error(await r.text());await refreshScan()}catch(e){alert('Ошибка запуска: '+e.message)}}
 async function stopScan(){try{await fetch('/api/modbus/scan/stop',{method:'POST'});await refreshScan()}catch(e){alert(e.message)}}
 async function refreshScan(){try{const r=await fetch('/api/modbus/scan/status',{cache:'no-store'});if(!r.ok)throw Error(await r.text());const data=await r.json();scanHits=data.hits||[];$('scanProgress').textContent=(data.running?'Поиск: ':'Статус: ')+data.stage+' · Modbus-запросов '+data.done+(data.running&&scanSince&&data.done?' · ориентир '+Math.ceil((Date.now()-scanSince)/1000*Math.max(0,data.total-data.done)/data.done)+' с':'')+' · Slave ID '+(data.detected||[]).join(', ')+' · найдено регистров '+(data.hits||[]).length+(data.lastProblem&&data.lastProblem!=='—'?' · последняя ошибка: '+data.lastProblem:'');$('scanStart').disabled=!!data.running;$('scanStart').textContent=data.running?'Идёт поиск':'Начать поиск';$('scanRows').innerHTML=(data.hits||[]).map(v=>'<tr><td>'+v.slave+'</td><td>'+v.baud+'</td><td>'+h(v.format)+'</td><td>FC'+v.function+'</td><td>'+v.address+'</td><td>'+v.raw+'</td></tr>').join('')||'<tr><td colspan="6">Подтверждённых ответов пока нет</td></tr>'}catch(e){$('scanProgress').textContent='Ошибка: '+e.message}}
@@ -569,7 +562,7 @@ function openEventLog(){$('eventHistory').textContent=eventRecords.length?eventR
 function closeEventLog(){$('eventOverlay').classList.add('hidden');}
 function copyEvents(){navigator.clipboard?.writeText(eventRecords.join('\n')).then(()=>eventMsg('Журнал событий скопирован')).catch(()=>eventMsg('Не удалось скопировать журнал'));}
 let cachedDiagnostics=[];
-async function refreshDiagnostics(){try{const res=await fetch('/api/modbus/diagnostics',{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);const d=await res.json();cachedDiagnostics=d.entries||[];$('diagSummary').textContent='FTDI: '+d.transport+' · TX: '+d.txPackets+' · RX: '+d.rxPackets+' · Записей: '+cachedDiagnostics.length; $('diagRows').innerHTML=cachedDiagnostics.map(x=>'<tr><td>'+x.seq+'</td><td>'+x.slave+' / FC'+x.fc+' / '+x.addr+'</td><td>'+x.ms+' мс</td><td class="'+(x.result==='OK'?'ok':'error')+'">'+h(x.result)+'</td><td class="hex-cell">'+h(x.tx)+'</td><td class="hex-cell">'+h(x.rx)+'</td></tr>').join('')||'<tr><td colspan="6">Пока нет запросов RTU</td></tr>';}catch(e){$('diagSummary').textContent='Диагностика недоступна: '+e.message;}}
+async function refreshDiagnostics(){try{const res=await fetch('/api/modbus/diagnostics',{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);const d=await res.json();cachedDiagnostics=d.entries||[];$('diagSummary').textContent='RS-485: '+d.transport+' · TX: '+d.txPackets+' · RX: '+d.rxPackets+' · Записей: '+cachedDiagnostics.length; $('diagRows').innerHTML=cachedDiagnostics.map(x=>'<tr><td>'+x.seq+'</td><td>'+x.slave+' / FC'+x.fc+' / '+x.addr+'</td><td>'+x.ms+' мс</td><td class="'+(x.result==='OK'?'ok':'error')+'">'+h(x.result)+'</td><td class="hex-cell">'+h(x.tx)+'</td><td class="hex-cell">'+h(x.rx)+'</td></tr>').join('')||'<tr><td colspan="6">Пока нет запросов RTU</td></tr>';}catch(e){$('diagSummary').textContent='Диагностика недоступна: '+e.message;}}
 async function clearDiagnostics(){if(!confirm('Очистить диагностический журнал?'))return;await fetch('/api/modbus/diagnostics/clear',{method:'POST'});refreshDiagnostics();}
 function downloadDiagnostics(){const rows=[['seq','slave','fc','addr','ms','result','tx_hex','rx_hex'],...cachedDiagnostics.map(x=>[x.seq,x.slave,x.fc,x.addr,x.ms,x.result,x.tx,x.rx])];const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\r\n');const a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.href=url;a.download='modbus_diagnostics.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 
@@ -690,7 +683,7 @@ async function saveSettings(){
    Object.assign(snapshot,{groupReads:$('groupReads').checked,timeoutMs:getPositiveNumber('timeoutMs',100,true),retries:getPositiveNumber('retries',0,true)});
    if(snapshot.timeoutMs>5000||snapshot.retries>3||snapshot.registers.length>160)throw Error('Проверьте таймаут, повторы и количество точек');
    snapshot.storage=val('storage');
-   snapshot.serialFormat=val('dataBits')+val('parity')+val('stopBits');if(!['7N1','7N2','7E1','7O1','8N1','8N2','8E1','8O1'].includes(snapshot.serialFormat))throw Error('Этот формат не поддерживается FTDI');snapshot.serialBaud=Number(val('serialBaud'));if(![1200,2400,4800,9600,19200,38400,57600,115200].includes(snapshot.serialBaud))throw Error('Недопустимая скорость порта');
+   snapshot.serialFormat=val('dataBits')+val('parity')+val('stopBits');if(!['7N1','7N2','7E1','7O1','8N1','8N2','8E1','8O1'].includes(snapshot.serialFormat))throw Error('Этот формат не поддерживается');snapshot.serialBaud=Number(val('serialBaud'));if(![1200,2400,4800,9600,19200,38400,57600,115200].includes(snapshot.serialBaud))throw Error('Недопустимая скорость порта');
    snapshot.pollMs=getPositiveNumber('pollMs',200,true);
    snapshot.logMs=getPositiveNumber('logMs',100,true);
    snapshot.retentionDays=getPositiveNumber('retentionDays',1,true);
@@ -725,7 +718,7 @@ async function restartDevice(){
  } catch(e){eventMsg('Не удалось отправить команду перезагрузки: '+e.message);}
 }
 async function saveMode(){const mode=$('modeTransmitter').checked?'transmitter':'logger';if(mode==='transmitter'&&!confirm('Перейти в режим трансмиттера? Опрос и архивация будут остановлены.')){showMode(deviceMode,false);return;}try{const r=await fetch('/api/mode',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode})});const data=await r.json();if(!r.ok)throw Error(data.error||r.status);showMode(data.mode,false);pollingEnabled=false;updatePollUI();eventMsg('Режим изменён: '+(mode==='logger'?'Логгер':'Трансмиттер'));}catch(e){alert('Ошибка переключения режима: '+e.message);}}
-async function togglePolling(){if(!pollingEnabled){try{const status=await (await fetch('/api/status',{cache:'no-store'})).json();if(!status.clockSet){alert('Невозможно запустить опрос и архивирование: время ESP32 не установлено. Нажмите «Установить время».');return;}}catch(e){alert('Не удалось проверить время ESP32. Проверьте подключение и повторите попытку.');return;}}if(!pollingEnabled && !(await ensureFtdiAvailable()))return;if(deviceMode==='transmitter'){eventMsg('Сначала переключитесь в режим логгера');return;}const next=!pollingEnabled;try{const r=await fetch('/api/modbus/control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:next})});if(!r.ok){const msg=await r.text();throw Error(msg.includes('clock_not_set')?'Время ESP32 не установлено. Нажмите «Установить время» перед запуском опроса и архивирования':msg.includes('ftdi_unavailable')?'USB–RS485 адаптер FTDI недоступен':msg.includes('no_readable_registers')?'Нет настроенных регистров чтения: добавьте регистры или примените шаблон VDF750':msg);}const j=await r.json();pollingEnabled=!!j.enabled;updatePollUI();eventMsg(pollingEnabled?"Опрос и архивация запущены":"Опрос и архивация остановлены");}catch(e){alert('Не удалось изменить режим опроса: '+e.message)}}
+async function togglePolling(){if(!pollingEnabled){try{const status=await (await fetch('/api/status',{cache:'no-store'})).json();if(!status.clockSet){alert('Невозможно запустить опрос и архивирование: время ESP32 не установлено. Нажмите «Установить время».');return;}}catch(e){alert('Не удалось проверить время ESP32. Проверьте подключение и повторите попытку.');return;}}if(!pollingEnabled && !(await ensureFtdiAvailable()))return;if(deviceMode==='transmitter'){eventMsg('Сначала переключитесь в режим логгера');return;}const next=!pollingEnabled;try{const r=await fetch('/api/modbus/control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:next})});if(!r.ok){const msg=await r.text();throw Error(msg.includes('clock_not_set')?'Время ESP32 не установлено. Нажмите «Установить время» перед запуском опроса и архивирования':msg.includes('ftdi_unavailable')?'Адаптер RS-485 недоступен':msg.includes('no_readable_registers')?'Нет настроенных регистров чтения: добавьте регистры или примените шаблон VDF750':msg);}const j=await r.json();pollingEnabled=!!j.enabled;updatePollUI();eventMsg(pollingEnabled?"Опрос и архивация запущены":"Опрос и архивация остановлены");}catch(e){alert('Не удалось изменить режим опроса: '+e.message)}}
 function updatePollUI(){const b=$('pollToggle');if(!b)return;b.textContent=pollingEnabled?'Остановить опрос и архивацию':'Запустить опрос и архивацию';b.classList.toggle('poll-stop-button',pollingEnabled);}
 function updateStorageBar(s){const capacity=s.storageTotalBytes,used=s.storageUsedBytes;const fill=$('spaceFill'),label=$('spaceText');if(typeof capacity!=='number'||capacity<=0||typeof used!=='number'){fill.style.width='0%';label.textContent='Свободное место: нет данных для выбранного хранилища';return;}const pct=Math.min(100,Math.max(0,used/capacity*100));fill.style.width=pct.toFixed(1)+'%';label.textContent='Занято: '+fmtBytes(used)+' из '+fmtBytes(capacity)+' · свободно '+fmtBytes(Math.max(0,capacity-used));}
 function fmtBytes(n){return (n/1048576).toFixed(2)+' МБ'}
@@ -751,7 +744,7 @@ function translateUsbState(state){const x=String(state||'').toLowerCase();if(!x|
 async function refreshStatus(){try{const r=await fetch('/api/status',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const s=await r.json();showMode(s.mode,s.transmitterConnected);$('status').textContent='Подключено';$('timeState').textContent=s.clockSet?'—':'Не установлено';$('timeState').className=s.clockSet?'ok':'error';if(s.clockSet&&Number.isFinite(Number(s.epoch))&&Number(s.epoch)>0){deviceClockAnchor={epochMs:Number(s.epoch)*1000,receivedAt:Date.now()};}else{deviceClockAnchor=null;}displayHeaderClock();if(!$('settings').classList.contains('hidden'))refreshDiagnostics();if(!$('scanner').classList.contains('hidden'))refreshScan();const usb=translateUsbState(s.usbStorage);$('usbState').textContent=usb;$('usbState').className=usb==='Подключено'?'ok':usb.startsWith('Ошибка')?'error':'warn';$('csvState').textContent='CSV: '+(s.csvStatusOK?'последняя запись успешна':'ожидание / ошибка')+'; строк записано: '+(s.csvRowsWritten||0);updateStorageBar(s);if(!storageChoicePending&&document.activeElement!==$('storage')){const effective=s.storage==='usb'?'usb':'internal';$('storage').value=effective;cfg.storage=effective;}if(s.version){$('firmwareVersion').textContent='v'+s.version;document.title='Modbus Logger v'+s.version;}}catch(e){$('status').textContent='Нет связи с ESP32';$('timeState').textContent='Нет связи';$('timeState').className='error';deviceClockAnchor=null;displayHeaderClock();$('usbState').textContent='Нет связи';$('usbState').className='error';$('modbusState').textContent='Нет связи';$('modbusState').className='error';}}
 
 let liveHistory=Object.create(null);
-let liveBusy=false;async function refreshLive(){if(liveBusy)return;liveBusy=true;try{let r=await fetch('/api/modbus/live',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);let d=await r.json();monitorExtras(d);scopeUpdate(d);pollingEnabled=!!d.enabled;updatePollUI();$('modbusState').textContent=d.transport==='CONNECTED'?(d.enabled?(d.pollStalled?'Возможное зависание обмена':'Подключено · опрос'):'Подключено'):d.transport==='DISCONNECTED'?'Ожидание подключения':'Ожидание подключения';$('modbusState').className=d.pollStalled?'error':d.transport==='CONNECTED'?'ok':'warn';if(d.pollStalled)eventMsg('Внимание: Modbus-запрос выполняется более 5 секунд; проверь диагностический журнал FTDI');let now=Date.now();$('liveRows').innerHTML=d.values.map(v=>{if(v.ok){let a=liveHistory[v.id]||(liveHistory[v.id]=[]);a.push([now,v.value]);while(a.length>1200)a.shift();}return '<tr><td>'+h(v.name)+'</td><td>'+v.slave+'</td><td>'+v.address+'</td><td>'+(v.ok?formatPoint(v)+' '+h(v.unit):'—')+'</td><td style="color:'+(v.level==='alarm'?'#fb7185':'#86efac')+'">'+(v.ok?(v.level||'ok'):h(v.error||'ошибка'))+'</td><td>'+(cfg.registers.some(r=>r.id===v.id&&canWriteReg(r))?'<input type="number" step="any" id="write_'+h(v.id)+'" style="width:115px">':'—')+'</td><td>'+(cfg.registers.some(r=>r.id===v.id&&canWriteReg(r))?'<button onclick="writeReg(\''+h(v.id)+'\')">Записать</button>':'—')+'</td></tr>'}).join('');updateTraffic(d.txPackets,d.rxPackets,d.errors);}catch(e){eventMsg('Ошибка обновления мониторинга: '+e.message);}finally{liveBusy=false;}}
+let liveBusy=false;async function refreshLive(){if(liveBusy)return;liveBusy=true;try{let r=await fetch('/api/modbus/live',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);let d=await r.json();monitorExtras(d);scopeUpdate(d);pollingEnabled=!!d.enabled;updatePollUI();$('modbusState').textContent=d.transport==='CONNECTED'?(d.enabled?(d.pollStalled?'Возможное зависание обмена':'Подключено · опрос'):'Подключено'):d.transport==='DISCONNECTED'?'Ожидание подключения':'Ожидание подключения';$('modbusState').className=d.pollStalled?'error':d.transport==='CONNECTED'?'ok':'warn';if(d.pollStalled)eventMsg('Внимание: Modbus-запрос выполняется более 5 секунд; проверь диагностический журнал RS-485');let now=Date.now();$('liveRows').innerHTML=d.values.map(v=>{if(v.ok){let a=liveHistory[v.id]||(liveHistory[v.id]=[]);a.push([now,v.value]);while(a.length>1200)a.shift();}return '<tr><td>'+h(v.name)+'</td><td>'+v.slave+'</td><td>'+v.address+'</td><td>'+(v.ok?formatPoint(v)+' '+h(v.unit):'—')+'</td><td style="color:'+(v.level==='alarm'?'#fb7185':'#86efac')+'">'+(v.ok?(v.level||'ok'):h(v.error||'ошибка'))+'</td><td>'+(cfg.registers.some(r=>r.id===v.id&&canWriteReg(r))?'<input type="number" step="any" id="write_'+h(v.id)+'" style="width:115px">':'—')+'</td><td>'+(cfg.registers.some(r=>r.id===v.id&&canWriteReg(r))?'<button onclick="writeReg(\''+h(v.id)+'\')">Записать</button>':'—')+'</td></tr>'}).join('');updateTraffic(d.txPackets,d.rxPackets,d.errors);}catch(e){eventMsg('Ошибка обновления мониторинга: '+e.message);}finally{liveBusy=false;}}
 async function writeReg(id){const r=cfg.registers.find(x=>x.id===id);if(!r||!canWriteReg(r)||!isWritableFunctionType(r))return eventMsg('Запись запрещена для регистра');const el=$('write_'+id);if(!el)return;const engineering=Number(el.value);if(!el.value.trim()||!Number.isFinite(engineering)||!Number.isFinite(Number(r.scale))||Number(r.scale)===0)return eventMsg('Некорректное значение записи');const raw=(engineering-Number(r.offset||0))/Number(r.scale);if(!Number.isInteger(Math.round(raw))||Math.abs(raw-Math.round(raw))>0.00001||raw<(r.type==='INT16'?-32768:0)||raw>(r.type==='INT16'?32767:r.type==='BOOL'?1:65535))return eventMsg('Значение вне допустимого диапазона регистра');if(pollingEnabled)return eventMsg('Для записи регистра останови опрос и архивирование');const wf=[1,5,15].includes(r.fc)?(r.fc===15?15:5):(r.fc===16?16:6);if(!confirm('Записать '+engineering+' '+r.unit+' в Slave '+r.slave+', регистр '+r.addr+'?\nFC'+String(wf).padStart(2,'0')+', RAW='+Math.round(raw)))return;try{const res=await fetch('/api/modbus/write',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:r.id,value:Math.round(raw)})});const reply=await res.json();if(!res.ok||!reply.ok)throw Error(reply.error||res.status);eventMsg('FC'+String(wf).padStart(2,'0')+' успешно: ID '+r.slave+', адрес '+r.addr+', значение '+engineering);}catch(e){eventMsg('Ошибка записи: '+e.message);}}
 // CSV history viewer: no liveHistory or browser-only profiles.
 let chartFileName='',chartPaused=false,chartSeries=new Map(),chartNames=new Map();

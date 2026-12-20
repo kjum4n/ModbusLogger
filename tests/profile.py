@@ -1,9 +1,14 @@
 from pathlib import Path
 import csv
 cfg=Path('sdkconfig.defaults').read_text().splitlines()
-for key in ('LOGGER_OTA','LOGGER_STA','BOOTLOADER_APP_ROLLBACK_ENABLE','MBEDTLS_CERTIFICATE_BUNDLE','SPIRAM'):
+for key in ('LOGGER_OTA','BOOTLOADER_APP_ROLLBACK_ENABLE','SPIRAM'):
     assert 'CONFIG_'+key+'=y' in cfg
 assert 'CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions_ota.csv"' in cfg
+for k in ['ESPTOOLPY_FLASHMODE_QIO','ESPTOOLPY_FLASHFREQ_40M','SPIRAM_SPEED_40M','SPIRAM_MEMTEST','SPIRAM_MODE_OCT','BOOTLOADER_WDT_ENABLE']:
+    assert 'CONFIG_'+k+'=y' in cfg
+
+assert 'CONFIG_ESPTOOLPY_FLASHMODE_DIO=y' not in cfg
+print('PASS: QIO + octal PSRAM 40/40, memtest and WDT enabled')
 def parse(path):
     end=0x9000
     parts={}
@@ -19,4 +24,11 @@ def parse(path):
 a,b=map(parse,['partitions.csv','partitions_ota.csv'])
 for k in ('nvs','phy_init','archive'):assert a[k]==b[k]
 assert a['factory']==b['ota_0'] and b['ota_0'][1]==b['ota_1'][1] and b['otadata'][1]==8192
-print('PASS: OTA + MQTT defaults, dual slots and unchanged NVS/SPIFFS offsets')
+print('PASS: AP only + OTA defaults, dual slots and unchanged NVS/SPIFFS offsets')
+
+src=''.join(p.read_text() for p in Path('main').rglob('*') if p.is_file())
+for bad in ('mqtt','/api/network','wifi_mode_apsta','wifi_if_sta','esp_wifi_connect(', 'logger_sta','logger_net','netbox'):
+    assert bad not in src.lower(),bad
+for required in ('esp_wifi_set_mode(WIFI_MODE_AP)', '"/ping"', '"/api/ota"', '"/api/confirm"', 'BRIDGE_TCP_PORT 1502'):
+    assert required in src
+print('PASS: AP only, no broker or station, ping, OTA and bridge retained')

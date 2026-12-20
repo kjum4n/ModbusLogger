@@ -42,7 +42,7 @@
 #include "led_strip.h"
 #include "sdkconfig.h"
 
-#define FW_VERSION "0.6.0-rc5"
+#define FW_VERSION "0.6.0-rc9"
 #define AP_SSID_PREFIX "Modbus-Logger"
 #define AP_PASSWORD "12345678"
 #define SETTINGS_CAP 24576
@@ -571,7 +571,10 @@ static esp_err_t index_get(httpd_req_t *req) {
     httpd_resp_set_type(req, "text/html; charset=utf-8");
     httpd_resp_set_hdr(req, "Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
     httpd_resp_set_hdr(req, "Pragma", "no-cache");
-    return httpd_resp_send(req, (const char *)index_html_start, index_html_end - index_html_start);
+    ESP_LOGI(TAG,"HTTP GET /");
+    esp_err_t sent=httpd_resp_send(req,(const char *)index_html_start,index_html_end-index_html_start);
+    if(sent!=ESP_OK)ESP_LOGW(TAG,"HTTP index send failed: %s",esp_err_to_name(sent));
+    return sent;
 }
 static esp_err_t settings_get(httpd_req_t *req) {
     char *snapshot = malloc(SETTINGS_CAP);
@@ -1189,8 +1192,11 @@ static esp_err_t modbus_read_get(httpd_req_t *req) {
     if(!s)return json_reply(req,"{\"error\":\"memory\"}",503);
     esp_err_t ret=json_reply(req,s,200);free(s);return ret;
 }
+#include "serial_setup.inc"
 static esp_err_t ftdi_status_get(httpd_req_t *req) {
-    char out[160];snprintf(out,sizeof(out),"{\"driver\":\"FTDI FT232/FT231\",\"vid\":1027,\"pid\":24577,\"state\":\"%s\"}",ftdi_transport_state());
+    char out[160];
+    if(active_hw.enabled)snprintf(out,sizeof(out),"{\"driver\":\"SP3485EEN UART1\",\"state\":\"%s\"}",ftdi_transport_state());
+    else snprintf(out,sizeof(out),"{\"driver\":\"FTDI FT232/FT231\",\"vid\":1027,\"pid\":24577,\"state\":\"%s\"}",ftdi_transport_state());
     return json_reply(req,out,200);
 }
 
@@ -1519,18 +1525,21 @@ static esp_err_t initialize_storage(httpd_req_t *req){
  xSemaphoreGive(archive_guard);
  return json_reply(req,"{}",internal_ready?200:503);
 }
+static esp_err_t web_ping(httpd_req_t *req) {
+    httpd_resp_set_type(req,"text/plain; charset=utf-8");
+    httpd_resp_set_hdr(req,"Cache-Control","no-store");
+    return httpd_resp_sendstr(req,"Modbus Logger " FW_VERSION " OK");
+}
 static void web_start(void) {
     httpd_config_t cfg=HTTPD_DEFAULT_CONFIG();cfg.max_uri_handlers=40;cfg.stack_size=12288;cfg.max_open_sockets=6;
     httpd_handle_t h=NULL;
-#ifdef CONFIG_LOGGER_STA
-    cfg.open_fn=ap_http_only;
-#endif
+    cfg.lru_purge_enable=true;
+    cfg.server_port=80;
     ESP_ERROR_CHECK(httpd_start(&h,&cfg));
     httpd_uri_t routes[]={
-#ifdef CONFIG_LOGGER_STA
-        {.uri="/api/network",.method=HTTP_GET,.handler=net_get},
-        {.uri="/api/network",.method=HTTP_POST,.handler=net_post},
-#endif
+        {.uri="/api/serial-hw",.method=HTTP_GET,.handler=serial_setup_get},
+        {.uri="/api/serial-hw",.method=HTTP_POST,.handler=serial_setup_post},
+        {.uri="/ping",.method=HTTP_GET,.handler=web_ping},
         {.uri="/api/event",.method=HTTP_GET,.handler=event_get},
         {.uri="/api/event/reset",.method=HTTP_POST,.handler=event_reset},
 #ifdef CONFIG_LOGGER_OTA
@@ -1566,6 +1575,12 @@ static void web_start(void) {
         {.uri="/api/usb/download",.method=HTTP_GET,.handler=archive_download_get},
     };
     for(size_t i=0;i<sizeof(routes)/sizeof(routes[0]);i++)ESP_ERROR_CHECK(httpd_register_uri_handler(h,&routes[i]));
+    ESP_LOGI(TAG,"HTTP ready on 192.168.4.1:80, GET /ping");
+}
+static void log_ap_client(void *arg,esp_event_base_t base,int32_t id,void *data){
+    (void)arg;(void)base;(void)data;
+    if(id==WIFI_EVENT_AP_STACONNECTED)ESP_LOGI(TAG,"Wi-Fi AP client connected");
+    if(id==WIFI_EVENT_AP_STADISCONNECTED)ESP_LOGI(TAG,"Wi-Fi AP client disconnected");
 }
 static void wifi_start(void) {
     ESP_ERROR_CHECK(esp_netif_init());
@@ -1582,30 +1597,11 @@ static void wifi_start(void) {
     ap.ap.ssid_len = strlen(ap_ssid);
     ap.ap.channel=6;ap.ap.max_connection=4;ap.ap.authmode=WIFI_AUTH_WPA2_PSK;
     ESP_LOGI(TAG, "Wi-Fi AP SSID: %s", ap_ssid);
-#ifdef CONFIG_LOGGER_STA
-    net_load();
     ESP_ERROR_CHECK(esp_wifi_set_storage(WIFI_STORAGE_RAM));
-    if(network_valid(&net)){
-        esp_netif_create_default_wifi_sta();
-        ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT,ESP_EVENT_ANY_ID,station_event,NULL));
-        ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT,IP_EVENT_STA_GOT_IP,station_event,NULL));
-        ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_APSTA));
-        wifi_config_t station={0};
-        memcpy(station.sta.ssid,net.ssid,strlen(net.ssid));
-        memcpy(station.sta.password,net.psk,strlen(net.psk));
-        ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA,&station));
-    }else{
-        ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_AP));
-    }
-#else
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_AP));
-#endif
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_AP,&ap));
+    ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT,ESP_EVENT_ANY_ID,log_ap_client,NULL));
     ESP_ERROR_CHECK(esp_wifi_start());
-#ifdef CONFIG_LOGGER_STA
-    start_publisher();
-    if(publisher)xTaskCreate(publish_task,"mqtt_values",5120,NULL,1,NULL);
-#endif
 }
 void app_main(void) {
 #ifndef CONFIG_SPIRAM
@@ -1661,7 +1657,7 @@ void app_main(void) {
         ESP_LOGE(TAG,"Persistent system log task creation failed");
     gpio_set_direction(GPIO_NUM_0,GPIO_MODE_INPUT);
     gpio_set_pull_mode(GPIO_NUM_0,GPIO_PULLUP_ONLY);
-    usb_init(); ftdi_transport_init(); wifi_start();web_start();
+    load_serial_hw(); usb_init(); ftdi_transport_init(active_hw); wifi_start();web_start();
     if(xTaskCreate(bridge_task,"ftdi_bridge",8192,NULL,3,NULL)!=pdPASS)ESP_LOGE(TAG,"TCP bridge task failed");
     if(live_guard && xTaskCreate(modbus_poll_task,"rtu_poll",12288,NULL,3,&poll_handle)!=pdPASS)ESP_LOGE(TAG,"Modbus poll task creation failed");
     // Keep headroom for filesystem / stdio and check task creation.

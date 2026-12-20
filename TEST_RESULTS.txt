@@ -4,5 +4,9 @@ UI mock PASS [ 0, 173 ]
 PASS: 100..1000 ms, USB fallback, SPIFFS pruning with mock capacity
 PASS: passive parser, fragmented replies, exception, bad CRC and write refusal
 PASS: event CSV, 28960 rows, no overwrite, reset
-PASS: empty setup, SSID, port, broker host, PSK and MQTT topic validation
-PASS: OTA + MQTT defaults, dual slots and unchanged NVS/SPIFFS offsets
+PASS: QIO + octal PSRAM 40/40, memtest and WDT enabled
+PASS: AP only + OTA defaults, dual slots and unchanged NVS/SPIFFS offsets
+PASS: AP only, no broker or station, ping, OTA and bridge retained
+PASS: AP endpoint, mapped addresses, STA rejection, invalid descriptor
+PASS: AP endpoint, mapped addresses, STA rejection, invalid descriptor
+PASS: SP3485EEN pin validation

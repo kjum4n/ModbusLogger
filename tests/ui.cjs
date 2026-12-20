@@ -6,11 +6,11 @@ const canvas=new Proxy({},{get(){return ()=>{}}});
 for(const id of ids.keys())ids.set(id,{id,setAttribute(){},style:{},dataset:{},value:'',classList:{contains(){return false},add(){},remove(){},toggle(){}},getContext(){return canvas},addEventListener(){},querySelectorAll(){return []}});
 const file='modbus_20261220_010000_000.csv',prefix='2026-12-20 01:00:';
 let csv=Buffer.from('timestamp;slave;address;id;value;unit;status;fc\n'+prefix+'00.100;1;28672;Частота;50;Гц;GOOD;3\n'+prefix+'00.200;1;28672;Частота;;Гц;TIMEOUT;3\n');
-let calls=[],saved,network;
+let calls=[],saved,hw;
 async function fetch(url,options){
- if(url==='/api/network'){
-  if(options?.body)network=JSON.parse(options.body);
-  return {ok:true,json:()=>({ssid:'Lab',host:'mqtt.local',user:'logger',port:8883,tls:true,seconds:2,topic:'modbuslogger/values',pending:!!network})};
+ if(url==='/api/serial-hw'){
+  if(options?.body)hw=JSON.parse(options.body);
+  return {ok:true,json:()=>({enabled:0,tx:17,rx:18,de:16})};
  }
  if(url.includes('/files'))return {ok:true,json:()=>[{name:file,size:csv.length}]};
  if(url.includes('/download')){
@@ -40,10 +40,9 @@ const run=s=>vm.runInContext(s,ctx,{filename:'ui.js'});
  assert(saved?.groupReads&&saved.logMs===100);
  run("$('scope').checked=true;switchSource();scopeUpdate({enabled:true,values:[{fc:3,slave:1,address:28672,ageMs:1,ok:true,name:'Гц',value:50}]})");
  assert.equal(run("chartSeries.get('1:28672:3')[0][1]"),50);
- run("$('netBox').open=true");await run('showNetwork()');
- run("$('netKey').value='testwifi';$('netPass').value='testpass'");
- await run('saveNetwork(false)');
- assert(network.host==='mqtt.local'&&network.tls&&network.port===8883&&network.seconds===2);
- assert(!ids.get('netKey').value&&!ids.get('netPass').value&&!JSON.stringify(saved).includes('testpass'));
- console.log('UI mock PASS',calls);
+ run("$('hwPanel').open=true");await run("readSerialHw()");
+ run("$('hwSource').value='1';$('hwTx').value=16");await run("saveSerialHw()");assert(!hw);
+ run("$('hwTx').value=17");await run("saveSerialHw()");
+ assert(hw.enabled===1&&hw.tx===17&&hw.rx===18&&hw.de===16);
+ console.log('UI mock PASS' ,calls);
 })().catch(e=>{console.error(e);process.exitCode=1});
