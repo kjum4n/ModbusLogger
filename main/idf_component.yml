@@ -1,4 +1,5 @@
 dependencies:
   espressif/usb_host_msc: "1.1.4"
   espressif/usb_host_ftdi_vcp: "2.1.1"
-  espressif/led_strip: "^3.0.0"
+  espressif/led_strip: "3.1.1"
+  espressif/usb_host_cdc_acm: "2.5.0"

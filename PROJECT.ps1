@@ -10,6 +10,14 @@ $files = @('CMakeLists.txt','VERSION.txt','partitions.csv','partitions_ota.csv',
 $files += @(Get-ChildItem -LiteralPath (Join-Path $source 'main') -File | Where-Object {
     $_.Extension -in '.c','.h','.inc','.html','.yml' -or $_.Name -in 'CMakeLists.txt','Kconfig.projbuild'
 } | Sort-Object Name | ForEach-Object { 'main\' + $_.Name })
+$vendor = Join-Path $source 'components'
+foreach($component in @('led_strip','usb_host_cdc_acm','usb_host_ftdi_vcp','usb_host_msc')){
+    if(!(Test-Path -LiteralPath (Join-Path $vendor "$component\CMakeLists.txt"))){
+        throw "Incomplete offline package: components\$component missing. Extract the full ZIP."
+    }
+}
+$files += @(Get-ChildItem -LiteralPath $vendor -Recurse -File -Force | Sort-Object FullName |
+    ForEach-Object { $_.FullName.Substring($source.Length + 1) })
 $hashes = foreach($name in $files){
     $file = Join-Path $source $name
     $name + ':' + (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
@@ -30,6 +38,7 @@ $null = [IO.Directory]::CreateDirectory((Join-Path $work 'main'))
 foreach($name in $files){
     $src = Join-Path $source $name
     $dst = Join-Path $work $name
+    $null = [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($dst))
     if(!(Test-Path -LiteralPath $dst) -or (Get-FileHash -LiteralPath $dst).Hash -ne (Get-FileHash -LiteralPath $src).Hash){
         Copy-Item -LiteralPath $src -Destination $dst -Force
     }
@@ -58,6 +67,8 @@ try {
     & $export
     if($LASTEXITCODE -and $LASTEXITCODE -ne 0){throw 'ESP-IDF export failed'}
     $idf=Join-Path $env:IDF_PATH 'tools\idf.py'
+    $env:IDF_COMPONENT_MANAGER='0'
+    Write-Host 'Offline ESP-IDF build: using bundled components'
     $env:IDF_TARGET='esp32s3'
     $env:SDKCONFIG_DEFAULTS='sdkconfig.defaults'
     if($Action -ne 'monitor'){

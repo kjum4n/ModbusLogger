@@ -1,4 +1,6 @@
-# Modbus RTU Logger & Transmitter 0.6.0-rc3
+# Modbus RTU Logger & Transmitter 0.6.0-rc4
+
+В rc4 добавлены локальные зависимости ESP-IDF и их копирование в кеш Windows. Разметка Flash, опрос, OTA и MQTT остались как в rc3.
 
 В rc3 исправлен выбор каталога Windows. Запускайте BUILD.cmd и FLASH.cmd из папки новой версии. Старый sdkconfig остаётся на месте. Изменений алгоритмов опроса, MQTT и OTA относительно rc2 нет.
 

@@ -15,8 +15,13 @@ jobs:
         shell: bash
         run: |
           . "$IDF_PATH/export.sh"
+          export IDF_COMPONENT_MANAGER=0
+          export HTTPS_PROXY=http://127.0.0.1:1 HTTP_PROXY=http://127.0.0.1:1
+          export https_proxy=$HTTPS_PROXY http_proxy=$HTTP_PROXY
           idf.py set-target esp32s3
           idf.py build
+          test ! -d managed_components
+          test ! -f dependencies.lock
           grep -Fx CONFIG_LOGGER_OTA=y sdkconfig
           grep -Fx CONFIG_LOGGER_STA=y sdkconfig
           grep -Fx CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y sdkconfig

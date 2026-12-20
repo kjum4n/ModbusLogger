@@ -2,7 +2,7 @@
 $repo=Split-Path $PSScriptRoot
 $test=Join-Path $env:RUNNER_TEMP '7. Мои разработки\!\ModbusLogger'
 $null=[IO.Directory]::CreateDirectory($test)
-foreach($f in @('BUILD.ps1','FLASH.ps1','MONITOR.ps1','PROJECT.ps1','BUILD.cmd','main','CMakeLists.txt','VERSION.txt','sdkconfig.defaults','partitions.csv','partitions_ota.csv')){
+foreach($f in @('BUILD.ps1','FLASH.ps1','MONITOR.ps1','PROJECT.ps1','BUILD.cmd','components','main','CMakeLists.txt','VERSION.txt','sdkconfig.defaults','partitions.csv','partitions_ota.csv')){
     Copy-Item -LiteralPath (Join-Path $repo $f) -Destination $test -Recurse
 }
 $env:IDF_PATH=Join-Path $env:RUNNER_TEMP 'mock-idf'
@@ -13,6 +13,11 @@ Set-Content (Join-Path $env:IDF_PATH 'export.ps1') -Value 'Write-Host "Mock ESP-
 import pathlib,sys
 p=pathlib.Path
 if sys.argv[-1]=='build':
+    import os
+    assert os.environ['IDF_COMPONENT_MANAGER']=='0'
+    for name in ('led_strip','usb_host_cdc_acm','usb_host_ftdi_vcp','usb_host_msc'):
+        assert (p('components')/name/'CMakeLists.txt').is_file()
+        assert any((p('components')/name).rglob('*.h'))
     assert p("main/main.c").exists()
     assert not p("sdkconfig").exists() or 'old' not in p("sdkconfig").read_text()
     p("sdkconfig").write_bytes(p("sdkconfig.defaults").read_bytes())
