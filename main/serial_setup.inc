@@ -1,5 +1,5 @@
 // Only changed by a local operator holding BOOT. GPIO assignments take effect at restart.
-static serial_hw_t active_hw={0,17,18,16};
+static serial_hw_t active_hw={.enabled=1,.tx=17,.rx=18,.de=16};
 static void load_serial_hw(void){
     nvs_handle_t h;
     if(nvs_open("logger",NVS_READONLY,&h)!=ESP_OK)return;

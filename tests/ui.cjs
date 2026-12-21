@@ -10,7 +10,7 @@ let calls=[],saved,hw;
 async function fetch(url,options){
  if(url==='/api/serial-hw'){
   if(options?.body)hw=JSON.parse(options.body);
-  return {ok:true,json:()=>({enabled:0,tx:17,rx:18,de:16})};
+  return {ok:true,json:()=>hw||({enabled:1,tx:17,rx:18,de:16})};
  }
  if(url.includes('/files'))return {ok:true,json:()=>[{name:file,size:csv.length}]};
  if(url.includes('/download')){
@@ -41,8 +41,14 @@ const run=s=>vm.runInContext(s,ctx,{filename:'ui.js'});
  run("$('scope').checked=true;switchSource();scopeUpdate({enabled:true,values:[{fc:3,slave:1,address:28672,ageMs:1,ok:true,name:'Гц',value:50}]})");
  assert.equal(run("chartSeries.get('1:28672:3')[0][1]"),50);
  run("$('hwPanel').open=true");await run("readSerialHw()");
+ assert(ids.get('hwSource').value==='1'&&!ids.get('hwTx').disabled);
  run("$('hwSource').value='1';$('hwTx').value=16");await run("saveSerialHw()");assert(!hw);
  run("$('hwTx').value=17");await run("saveSerialHw()");
  assert(hw.enabled===1&&hw.tx===17&&hw.rx===18&&hw.de===16);
+ run("$('hwTx').value=16;$('hwSource').value='0';showSerialPins()");await run("saveSerialHw()");
+ assert(hw.enabled===0&&hw.tx===17&&ids.get('hwTx').disabled);
+ await run("readSerialHw()");assert(ids.get('hwSource').value==='0');
+ run("$('hwSource').value='1';showSerialPins()");await run("saveSerialHw()");
+ assert(hw.enabled===1&&!ids.get('hwTx').disabled);
  console.log('UI mock PASS' ,calls);
 })().catch(e=>{console.error(e);process.exitCode=1});

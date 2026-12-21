@@ -2,7 +2,7 @@ name: Modbus Logger verification
 on:
   workflow_dispatch:
   push:
-    branches: [main, build/rc9-ap]
+    branches: [main, build/rc10-sp3485]
 permissions:
   contents: read
 jobs:

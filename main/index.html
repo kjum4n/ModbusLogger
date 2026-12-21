@@ -317,13 +317,13 @@ header.header-layout .header-brand h1{white-space:nowrap;font-size:17px}
 <section id="mode" class="page hidden"><div class="panel"><h2>Переключение режима</h2>
 <details id="hwPanel"><summary>Адаптер RS-485 · FTDI / SP3485EEN</summary>
 <div class="controls">
-<label>Интерфейс <select id="hwSource"><option value="0">USB FTDI</option><option value="1">SP3485EEN · UART1</option></select></label>
+<label>Интерфейс <select id="hwSource"><option value="1" selected>SP3485EEN · UART1</option><option value="0">USB FTDI</option></select></label>
 <label>TX → DI <input id="hwTx" type="number" min="4" max="18" value="17"></label>
 <label>RX ← RO <input id="hwRx" type="number" min="4" max="18" value="18"></label>
 <label>DE + /RE <input id="hwDe" type="number" min="4" max="18" value="16"></label>
 <button id="hwApply" disabled onclick="saveSerialHw()">Сохранить с BOOT</button>
 </div>
-<p>Укажите свободные GPIO 4–18. Остановите опрос, сканер и трансмиттер. Удерживайте BOOT при сохранении. Отпустите BOOT и перезапустите плату.</p>
+<p>По умолчанию выбран SP3485EEN. Настройки GPIO 4–18 относятся только к UART1. Остановите опрос, сканер и трансмиттер. Удерживайте BOOT при сохранении. Отпустите BOOT и перезапустите плату.</p>
 <p id="hwResult" role="status"></p></details><p class="muted">Логгер опрашивает регистры и сохраняет архивы. Трансмиттер передаёт необработанные байты RS-485 через Wi-Fi в клиент Windows; опрос и архивация выключаются.</p><div class="controls" style="align-items:center;gap:12px;flex-wrap:wrap"><label><input type="radio" name="bridgeMode" id="modeLogger" value="logger" checked> Логгер</label><label><input type="radio" name="bridgeMode" id="modeTransmitter" value="transmitter"> Трансмиттер</label><button class="primary" onclick="saveMode()">Применить режим</button></div><p id="modeState" class="muted">Текущий режим: Логгер</p><p class="muted">Адрес TCP-моста: 192.168.4.1:1502. На компьютере подключитесь к Wi-Fi Modbus-Logger-XX (XX — последние 2 символа MAC ESP32; пароль 12345678) и запустите Windows-клиент из папки WindowsTransmitter. Требуется установленная виртуальная COM-пара (com0com). Интерфейс не предназначен для подключения к публичным сетям.</p></div></section>
 <section id="monitor" class="page"><div class="panel"><h2>Работа с регистрами</h2><div class="controls monitor-action" style="gap:8px;flex-wrap:wrap"><label style="display:flex;align-items:center;gap:6px;font-size:13px">Период опроса, мс <input id="pollMs" type="number" min="200" style="width:98px"></label><button onclick="persist()">Сохранить</button><button id="pollToggle" class="primary" onclick="togglePolling()">Запустить опрос и архивацию</button></div><div class="scroll"><div class="controls"><select id="numBase"><option value="10">DEC</option><option value="16">HEX</option><option value="2">BIN</option></select><label>Знаков <select id="precision"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option><option>6</option><option>9</option></select></label>
 <label>Строка А <input id="argA" style="width:65px" type="number" value="1" min="1"></label><select id="operation"><option>%</option><option>+</option><option>-</option><option>*</option><option>/</option></select><label>Строка Б <input id="argB" style="width:65px" type="number" value="2" min="1"></label><b id="formula"></b><label>Бит А <input id="bitNo" type="number" value="0" min="0" max="31" style="width:65px"></label><b id="bitValue"></b></div><table><thead><tr><th>Параметр</th><th>Slave ID</th><th>Адрес</th><th>Значение</th><th>Статус</th><th>Новое значение</th><th>Запись</th></tr></thead><tbody id="liveRows"></tbody></table></div></div></section>
@@ -523,6 +523,12 @@ async function csvWindow(older=false){
  return raw.slice(0,raw.lastIndexOf('\n')+1);
 }
 
+let activeSerialPins=[17,18,16];
+function showSerialPins(){
+ const usb=$('hwSource').value==='0';
+ for(const pin of ['hwTx','hwRx','hwDe'])$(pin).disabled=usb;
+}
+document.getElementById('hwSource').addEventListener('change',showSerialPins);
 async function readSerialHw(){
  if(!$('hwPanel').open)return;
  $('hwApply').disabled=true;
@@ -530,7 +536,8 @@ async function readSerialHw(){
   const r=await fetch('/api/serial-hw',{cache:'no-store'});
   if(!r.ok)throw Error('HTTP '+r.status);
   const v=await r.json();
-  $('hwSource').value=String(v.enabled);
+  activeSerialPins=[v.tx,v.rx,v.de];
+  $('hwSource').value=String(v.enabled);showSerialPins();
   $('hwTx').value=v.tx;$('hwRx').value=v.rx;$('hwDe').value=v.de;
   $('hwResult').textContent=v.enabled?'Активен UART1 · SP3485EEN':'Активен USB FTDI';
   $('hwApply').disabled=false;
@@ -538,7 +545,7 @@ async function readSerialHw(){
 }
 document.getElementById('hwPanel').addEventListener('toggle',readSerialHw);
 async function saveSerialHw(){
- const pins=['hwTx','hwRx','hwDe'].map(k=>Number($(k).value));
+ const pins=$('hwSource').value==='0'?activeSerialPins:['hwTx','hwRx','hwDe'].map(k=>Number($(k).value));
  if(pins.some(x=>!Number.isInteger(x)||x<4||x>18)||new Set(pins).size!==3){
   $('hwResult').textContent='Нужны три разных GPIO от 4 до 18';return;
  }

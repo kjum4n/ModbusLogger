@@ -24,3 +24,6 @@ done
 gcc -std=gnu17 -Wall -Wextra -Werror -Imain tests/pins.c -o "$tmp/pins"
 "$tmp/pins"
 echo "PASS: SP3485EEN pin validation"
+sed '/^static esp_err_t serial_setup_get/,$d' main/serial_setup.inc > "$tmp/load_hw.h"
+gcc -std=gnu17 -Wall -Wextra -Werror -Imain -I"$tmp" tests/serial_defaults.c -o "$tmp/serial"
+"$tmp/serial"

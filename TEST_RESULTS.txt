@@ -10,3 +10,4 @@ PASS: AP only, no broker or station, ping, OTA and bridge retained
 PASS: AP endpoint, mapped addresses, STA rejection, invalid descriptor
 PASS: AP endpoint, mapped addresses, STA rejection, invalid descriptor
 PASS: SP3485EEN pin validation
+PASS: first boot SP3485EEN, saved FTDI and UART pins, invalid record

@@ -42,7 +42,7 @@
 #include "led_strip.h"
 #include "sdkconfig.h"
 
-#define FW_VERSION "0.6.0-rc9"
+#define FW_VERSION "0.6.0-rc10"
 #define AP_SSID_PREFIX "Modbus-Logger"
 #define AP_PASSWORD "12345678"
 #define SETTINGS_CAP 24576
